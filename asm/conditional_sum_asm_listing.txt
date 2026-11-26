@@ -1,0 +1,178 @@
+Assembly of conditional_sum() as compiled from bench.cpp (the function that was timed)
+Compiler: GCC 16.2.0 (Rev4, Built by MSYS2 project), x64 Windows, default target (no -march flag), Intel syntax
+Generated with: g++ -std=c++17 -O<level> -S -masm=intel bench.cpp -o bench_O<level>.s
+Assembler directives (.seh_*, .p2align) removed for readability; instructions unchanged.
+
+################ -O0
+"_Z15conditional_sumPKiyi":
+.LFB10261:
+	push	rbp
+	mov	rbp, rsp
+	sub	rsp, 16
+	mov	QWORD PTR 16[rbp], rcx
+	mov	QWORD PTR 24[rbp], rdx
+	mov	DWORD PTR 32[rbp], r8d
+	mov	QWORD PTR -8[rbp], 0
+	mov	QWORD PTR -16[rbp], 0
+	jmp	.L10
+.L12:
+	mov	rax, QWORD PTR -16[rbp]
+	lea	rdx, 0[0+rax*4]
+	mov	rax, QWORD PTR 16[rbp]
+	add	rax, rdx
+	mov	eax, DWORD PTR [rax]
+	cmp	DWORD PTR 32[rbp], eax
+	jg	.L11
+	mov	rax, QWORD PTR -16[rbp]
+	lea	rdx, 0[0+rax*4]
+	mov	rax, QWORD PTR 16[rbp]
+	add	rax, rdx
+	mov	eax, DWORD PTR [rax]
+	cdqe
+	add	QWORD PTR -8[rbp], rax
+.L11:
+	add	QWORD PTR -16[rbp], 1
+.L10:
+	mov	rax, QWORD PTR -16[rbp]
+	cmp	rax, QWORD PTR 24[rbp]
+	jb	.L12
+	mov	rax, QWORD PTR -8[rbp]
+	add	rsp, 16
+	pop	rbp
+	ret
+
+################ -O1
+"_Z15conditional_sumPKiyi":
+.LFB12014:
+	test	rdx, rdx
+	je	.L5
+	mov	rax, rcx
+	lea	r10, [rcx+rdx*4]
+	mov	ecx, 0
+.L4:
+	mov	r9d, DWORD PTR [rax]
+	movsxd	rdx, r9d
+	add	rdx, rcx
+	cmp	r9d, r8d
+	cmovge	rcx, rdx
+	add	rax, 4
+	cmp	rax, r10
+	jne	.L4
+.L1:
+	mov	rax, rcx
+	ret
+.L5:
+	mov	ecx, 0
+	jmp	.L1
+
+################ -O2
+"_Z15conditional_sumPKiyi":
+.LFB12014:
+	test	rdx, rdx
+	je	.L20
+	lea	r10, [rcx+rdx*4]
+	xor	edx, edx
+.L19:
+	movsxd	rax, DWORD PTR [rcx]
+	mov	r9, rax
+	add	rax, rdx
+	cmp	r8d, r9d
+	cmovle	rdx, rax
+	add	rcx, 4
+	cmp	r10, rcx
+	jne	.L19
+	mov	rax, rdx
+	ret
+.L20:
+	xor	edx, edx
+	mov	rax, rdx
+	ret
+
+################ -O3
+"_Z15conditional_sumPKiyi":
+.LFB12014:
+	sub	rsp, 56
+	movups	XMMWORD PTR [rsp], xmm6
+	movups	XMMWORD PTR 16[rsp], xmm7
+	movups	XMMWORD PTR 32[rsp], xmm8
+	mov	r10, rcx
+	mov	rcx, rdx
+	test	rdx, rdx
+	je	.L76
+	lea	rax, -1[rdx]
+	cmp	rax, 2
+	jbe	.L77
+	mov	r9, rdx
+	movd	xmm2, r8d
+	pxor	xmm7, xmm7
+	mov	rax, r10
+	shr	r9, 2
+	pshufd	xmm8, xmm2, 0
+	movdqa	xmm2, xmm7
+	mov	rdx, r9
+	sal	rdx, 4
+	add	rdx, r10
+.L71:
+	movdqu	xmm0, XMMWORD PTR [rax]
+	movdqa	xmm1, xmm8
+	add	rax, 16
+	pcmpgtd	xmm1, xmm0
+	movdqa	xmm4, xmm0
+	movdqa	xmm3, xmm0
+	psrad	xmm4, 31
+	punpckldq	xmm3, xmm4
+	punpckhdq	xmm0, xmm4
+	pcmpeqd	xmm1, xmm7
+	movdqa	xmm5, xmm1
+	movdqa	xmm6, xmm1
+	psrad	xmm5, 31
+	punpckldq	xmm6, xmm5
+	punpckhdq	xmm1, xmm5
+	pand	xmm3, xmm6
+	pand	xmm0, xmm1
+	paddq	xmm2, xmm3
+	paddq	xmm2, xmm0
+	cmp	rax, rdx
+	jne	.L71
+	movdqa	xmm0, xmm2
+	lea	rdx, 0[0+r9*4]
+	psrldq	xmm0, 8
+	paddq	xmm2, xmm0
+	movq	rax, xmm2
+	cmp	rcx, rdx
+	je	.L68
+.L70:
+	movsxd	r9, DWORD PTR [r10+rdx*4]
+	mov	r11, r9
+	add	r9, rax
+	cmp	r11d, r8d
+	cmovge	rax, r9
+	lea	r9, 1[rdx]
+	cmp	r9, rcx
+	jnb	.L68
+	movsxd	r9, DWORD PTR 4[r10+rdx*4]
+	mov	r11, r9
+	add	r9, rax
+	cmp	r8d, r11d
+	cmovle	rax, r9
+	lea	r9, 2[rdx]
+	cmp	r9, rcx
+	jnb	.L68
+	movsxd	rdx, DWORD PTR 8[r10+rdx*4]
+	mov	rcx, rdx
+	add	rdx, rax
+	cmp	r8d, ecx
+	cmovle	rax, rdx
+.L68:
+	movups	xmm6, XMMWORD PTR [rsp]
+	movups	xmm7, XMMWORD PTR 16[rsp]
+	movups	xmm8, XMMWORD PTR 32[rsp]
+	add	rsp, 56
+	ret
+.L76:
+	xor	eax, eax
+	jmp	.L68
+.L77:
+	xor	edx, edx
+	xor	eax, eax
+	jmp	.L70
